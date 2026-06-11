@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Study Buddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎓 AI Study Buddy</h1>
+
+    <div class="chat-box">
+
+        <input
+            type="text"
+            id="question"
+            placeholder="Ask your question..."
+        >
+
+        <button id="sendBtn" onclick="askAI()">
+            Send
+        </button>
+
+    </div>
+
+    <div id="response">
+        Your AI response will appear here...
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("question")
+.addEventListener("keypress", function(event){
+
+    if(event.key === "Enter"){
+        askAI();
+    }
+
+});
+
+async function askAI(){
+
+    let question =
+    document.getElementById("question").value.trim();
+
+    if(question === ""){
+        alert("Please enter a question");
+        return;
+    }
+
+    let button =
+    document.getElementById("sendBtn");
+
+    let responseDiv =
+    document.getElementById("response");
+
+    button.disabled = true;
+    button.innerText = "Loading...";
+
+    responseDiv.innerHTML =
+    "⏳ Generating answer...";
+
+    try{
+
+        let response =
+        await fetch("/ask",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+                question:question
+            })
+
+        });
+
+        let data =
+        await response.json();
+
+        responseDiv.innerHTML =
+        data.answer;
+
+    }
+    catch(error){
+
+        responseDiv.innerHTML =
+        "❌ Error generating response.";
+
+    }
+
+    button.disabled = false;
+    button.innerText = "Send";
+}
+
+</script>
+
+</body>
+</html>
